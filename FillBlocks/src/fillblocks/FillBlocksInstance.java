@@ -1,6 +1,14 @@
 package fillblocks;
 
+import net.canarymod.api.entity.living.humanoid.Player;
 import fillblocks.FillBlocks.PluginState;
+import utils.Utils;
+import net.canarymod.chat.ChatFormat;
+import net.canarymod.api.factory.ItemFactory;
+import net.canarymod.api.inventory.Item;
+import net.canarymod.api.inventory.ItemType;
+import net.canarymod.api.world.blocks.BlockType;
+import net.canarymod.api.world.blocks.Block;
 
 public class FillBlocksInstance {
     

@@ -10,13 +10,10 @@ import net.canarymod.hook.player.BlockLeftClickHook;
 import net.canarymod.plugin.PluginListener;
 import net.canarymod.hook.HookHandler;
 import net.canarymod.api.world.position.Location;
-import net.canarymod.api.world.blocks.BlockType;
 import net.canarymod.api.world.blocks.Block;
 import net.canarymod.hook.player.ItemUseHook;
-import net.canarymod.api.inventory.ItemType;
-import net.canarymod.chat.ChatFormat;
-import net.canarymod.api.factory.ItemFactory;
 import net.canarymod.api.inventory.Item;
+import net.canarymod.chat.ChatFormat;
 import net.canarymod.api.world.position.Position;
 import net.canarymod.api.world.World;
 import utils.Utils;
@@ -84,5 +81,5 @@ public class FillBlocks extends EZPlugin implements PluginListener{
     Utils.BroadcastServerMessage(pluginName, ChatFormat.RED + "Plugin wurde zurueckgesetzt.");
     activePluginInstances.remove(player);
   }
-  
+
 }
