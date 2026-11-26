@@ -9,6 +9,8 @@ import net.canarymod.api.inventory.Item;
 import net.canarymod.api.inventory.ItemType;
 import net.canarymod.api.world.blocks.BlockType;
 import net.canarymod.api.world.blocks.Block;
+import net.canarymod.api.world.position.Location;
+import net.canarymod.api.world.World;
 
 public class FillBlocksInstance {
     
@@ -23,7 +25,7 @@ public class FillBlocksInstance {
 
     public FillBlocksInstance(Player player){
         if(player == null)
-            IllegalArgumentException("Player cant be null");
+            throw new IllegalArgumentException(FillBlocks.pluginName + " Player cant be null");
 
         this.player = player;
         showStartMessage();
@@ -68,6 +70,7 @@ public class FillBlocksInstance {
         if(this.state == PluginState.ENABLED){
             firstBlock = clickedBlock;
             this.state = PluginState.FIRST_BLOCK_SELECTED;
+
             String serverMessage = ChatFormat.GOLD + "Startblock" + ChatFormat.DARK_GREEN + " hat die Koordinaten " + 
                 ChatFormat.GOLD + firstBlock.getX() + ChatFormat.DARK_GREEN + ", " + ChatFormat.GOLD + firstBlock.getY() + 
                 ChatFormat.DARK_GREEN + ", " + ChatFormat.GOLD + firstBlock.getZ() + ChatFormat.DARK_GREEN + ".";
@@ -118,13 +121,13 @@ public class FillBlocksInstance {
         int ymax = Math.max(firstBlock.getY(), secondBlock.getY());
         int zmin = Math.min(firstBlock.getZ(), secondBlock.getZ());
         int zmax = Math.max(firstBlock.getZ(), secondBlock.getZ());
+        World world = clickedBlock.getWorld();
 
         for(int x = xmin; x <= xmax; x++){
             for(int y = ymin; y <= ymax; y++){
                 for(int z = zmin; z <= zmax; z++){
-                    Location loc = new Location(x, y, z);
-                    World world = loc.getWorld();
-                    world.setBlockAt(loc, blockType);
+                    Location targetLocation = new Location(x, y, z);
+                    world.setBlockAt(targetLocation, blockType);
                     
                     //This ensures that the correct blockType is used except for 1.8 blocks
                     if(clickedBlock != null && clickedBlock.getData() != 0){
