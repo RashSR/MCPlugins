@@ -1,5 +1,4 @@
 package fillblocks;
-
 import net.canarymod.api.entity.living.humanoid.Player;
 import fillblocks.FillBlocks.PluginState;
 import utils.Utils;
@@ -15,11 +14,7 @@ import net.canarymod.api.world.World;
 public class FillBlocksInstance {
     
     private Player player;
-
-    public enum PluginState {
-        ENABLED, FIRST_BLOCK_SELECTED, SECOND_BLOCK_SELECTED
-    }
-
+    private PluginState state;
     private Block firstBlock = null;
     private Block secondBlock = null;
 
@@ -28,6 +23,11 @@ public class FillBlocksInstance {
             throw new IllegalArgumentException(FillBlocks.pluginName + " Player cant be null");
 
         this.player = player;
+        
+        startPlugin();
+    }
+
+    private void startPlugin(){
         showStartMessage();
         givePlayerStartItems();
         this.state = PluginState.ENABLED;
@@ -57,7 +57,7 @@ public class FillBlocksInstance {
 
     public handleItemUseHookEvent(Item heldItem){
         if(heldItem.getType() == ItemType.Stick && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.GREEN + "Neustart") && this.state == PluginState.NOT_ENABLED)
-            startPlugin(player);
+            startPlugin();
         else if(this.state != PluginState.NOT_ENABLED){
             if(heldItem.getType() == ItemType.Bone && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.RED + "Reset"))
                 resetPlugin();
@@ -141,6 +141,11 @@ public class FillBlocksInstance {
 
         int blocksChanged = (xmax - xmin + 1) * (ymax - ymin + 1) * (zmax - zmin + 1);
         return blocksChanged;
+    }
+
+    public void resetPlugin(){
+        Utils.BroadcastServerMessage(FillBlocks.pluginName, ChatFormat.RED + "Plugin wurde zurueckgesetzt.");
+        this.state = PluginState.NOT_ENABLED;
     }
 
 }

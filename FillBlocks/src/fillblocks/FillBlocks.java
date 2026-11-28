@@ -36,8 +36,12 @@ public class FillBlocks extends EZPlugin implements PluginListener{
         if (!activePluginInstances.containsKey(player))
           activePluginInstances.put(player, new FillBlocksInstance(player));
                         
-      else if(args.length == 2 && args[1].equalsIgnoreCase("reset"))
-        resetPlugin(player);
+      else if(args.length == 2){
+        if(args[1].equalsIgnoreCase("reset") && activePluginInstances.containsKey(player))
+          activePluginInstances.get(player).resetPlugin();
+        else if (args[1].equalsIgnoreCase("remove"))
+          activePluginInstances.remove(player);
+      }
     }
   }
 
@@ -71,12 +75,6 @@ public class FillBlocks extends EZPlugin implements PluginListener{
       if(heldItem != null)
         instance.handleItemUseHookEvent(heldItem);
     }
-  }
-
-  public void resetPlugin(Player player){
-    //TODO tell for which player it is reseted + check if player is in hashmap here or above
-    Utils.BroadcastServerMessage(pluginName, ChatFormat.RED + "Plugin wurde zurueckgesetzt.");
-    activePluginInstances.remove(player);
   }
 
 }
