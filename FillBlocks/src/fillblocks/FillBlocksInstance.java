@@ -1,6 +1,7 @@
 package fillblocks;
+import net.canarymod.Canary;
 import net.canarymod.api.entity.living.humanoid.Player;
-import fillblocks.FillBlocks.PluginState;
+import fillblocks.PluginState;
 import utils.Utils;
 import net.canarymod.chat.ChatFormat;
 import net.canarymod.api.factory.ItemFactory;
@@ -55,7 +56,7 @@ public class FillBlocksInstance {
         player.getInventory().setSlot(8, resetItem);  
     }
 
-    public handleItemUseHookEvent(Item heldItem){
+    public void handleItemUseHookEvent(Item heldItem){
         if(heldItem.getType() == ItemType.Stick && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.GREEN + "Neustart") && this.state == PluginState.NOT_ENABLED)
             startPlugin();
         else if(this.state != PluginState.NOT_ENABLED){
@@ -121,7 +122,7 @@ public class FillBlocksInstance {
         int ymax = Math.max(firstBlock.getY(), secondBlock.getY());
         int zmin = Math.min(firstBlock.getZ(), secondBlock.getZ());
         int zmax = Math.max(firstBlock.getZ(), secondBlock.getZ());
-        World world = clickedBlock.getWorld();
+        World world = firstBlock.getWorld();
 
         for(int x = xmin; x <= xmax; x++){
             for(int y = ymin; y <= ymax; y++){

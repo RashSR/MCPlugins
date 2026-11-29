@@ -51,7 +51,7 @@ public class FillBlocks extends EZPlugin implements PluginListener{
 
     if(instance != null){
       Block clickedBlock = event.getBlock();
-      handleBlockSelection(clickedBlock);
+      instance.handleBlockSelection(clickedBlock);
     }
   }
 
@@ -68,7 +68,7 @@ public class FillBlocks extends EZPlugin implements PluginListener{
   @HookHandler
   public void ItemUseHookEvent(ItemUseHook event){
     Player player = event.getPlayer();
-    FillBlocksInstance instance = instances.get(event.getPlayer());
+    FillBlocksInstance instance = activePluginInstances.get(event.getPlayer());
 
     if(instance != null){
       Item heldItem = player.getItemHeld();
