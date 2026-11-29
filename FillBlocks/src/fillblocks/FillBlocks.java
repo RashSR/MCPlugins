@@ -12,8 +12,6 @@ import net.canarymod.hook.HookHandler;
 import net.canarymod.api.world.blocks.Block;
 import net.canarymod.hook.player.ItemUseHook;
 import net.canarymod.api.inventory.Item;
-import net.canarymod.chat.ChatFormat;
-import utils.Utils;
 
 public class FillBlocks extends EZPlugin implements PluginListener{
 
