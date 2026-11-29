@@ -45,7 +45,7 @@ NAME=`basename "$HERE"`
 
 # 1. Compile
 echo "Compiling with javac..."
-javac -Xlint:deprecation \
+javac --release 16 -Xlint:deprecation \
   $(find src ../utils -name "*.java") \
   -d bin \
   -classpath "$MODS$OSPS$EZ$OSPS$UTIL_LIBS" \
