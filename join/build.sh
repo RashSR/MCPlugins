@@ -42,7 +42,7 @@ NAME=`basename "$HERE"`
 
 # 1. Compile
 echo "Compiling with javac..."
-javac --release 16 -Xlint:deprecation \
+javac --release 16 -encoding UTF-8 -Xlint:deprecation \
   $(find src ../utils -name "*.java") \
   -d bin \
   -classpath "$MODS$OSPS$EZ" \

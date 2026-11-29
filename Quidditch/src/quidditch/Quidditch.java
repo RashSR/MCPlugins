@@ -161,7 +161,7 @@ public class Quidditch extends EZPlugin implements PluginListener, IServerTaskCa
     particleTypes = new ArrayList<>();
 
     switch (Utils.GetCurrentEvent()) {
-      case ServerEventType.HALLOWEEN:
+      case HALLOWEEN:
         SNITCH_BLOCK_TYPE = BlockType.JackOLantern;
 
         particleTypes.add(Particle.Type.SMOKE_NORMAL);
@@ -170,7 +170,7 @@ public class Quidditch extends EZPlugin implements PluginListener, IServerTaskCa
 
         achievementSystem.tryEarnAchievement(QuidditchAchievement.PUMPKIN_SEASON, database);
         break;
-      case ServerEventType.CHRISTMAS:
+      case CHRISTMAS:
         SNITCH_BLOCK_TYPE = BlockType.LapisBlock;
 
         particleTypes.add(Particle.Type.SNOW_SHOVEL);
@@ -179,13 +179,13 @@ public class Quidditch extends EZPlugin implements PluginListener, IServerTaskCa
 
         achievementSystem.tryEarnAchievement(QuidditchAchievement.CHRISTMAS_SEASON, database);
         break;
-      case ServerEventType.PRIDE:
+      case PRIDE:
         eventChangingBlocks = Utils.GetPrideBlockTypes();
         SNITCH_BLOCK_TYPE = BlockType.WoolMagenta;
 
         achievementSystem.tryEarnAchievement(QuidditchAchievement.PRIDE_SEASON, database);
         break;
-      case ServerEventType.NONE:
+      case NONE:
       default:
         particleTypes.add(Particle.Type.CRIT);
         particleTypes.add(Particle.Type.PORTAL);
