@@ -5,7 +5,6 @@ import net.canarymod.Canary;
 import net.canarymod.chat.ChatFormat;
 import net.canarymod.api.Server;
 import net.canarymod.api.world.position.Location;
-import net.canarymod.tasks.ServerTask;
 import net.canarymod.api.world.World;
 import net.canarymod.api.world.effects.SoundEffect;
 import net.canarymod.api.inventory.ItemType;

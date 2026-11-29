@@ -4,7 +4,6 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Scanner;
 import com.pragprog.ahmine.ez.EZPlugin;
-import net.canarymod.logger.Logman;
 import net.canarymod.api.world.blocks.BlockType;
 
 public class FileLoader extends EZPlugin{

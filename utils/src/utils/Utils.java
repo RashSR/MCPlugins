@@ -27,7 +27,6 @@ import net.canarymod.api.potion.PotionEffect;
 import net.canarymod.api.potion.PotionEffectType;
 import net.canarymod.api.factory.PotionFactory;
 import net.canarymod.api.world.effects.Particle;
-import net.canarymod.api.world.effects.Particle.Type;
 
 public class Utils extends EZPlugin{
   

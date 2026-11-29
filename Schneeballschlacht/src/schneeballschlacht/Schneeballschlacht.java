@@ -4,12 +4,9 @@ import net.canarymod.commandsys.*;
 import net.canarymod.chat.MessageReceiver;
 import net.canarymod.api.entity.living.humanoid.Player;
 import com.pragprog.ahmine.ez.EZPlugin;
-import net.canarymod.hook.player.ItemUseHook;
 import net.canarymod.plugin.PluginListener;
 import net.canarymod.hook.HookHandler;
-import net.canarymod.api.inventory.ItemType;
 import net.canarymod.hook.entity.DamageHook;
-import net.canarymod.api.DamageSource;
 import net.canarymod.api.DamageType;
 import net.canarymod.api.entity.Entity;
 import net.canarymod.api.entity.EntityType;
@@ -383,7 +380,7 @@ public class Schneeballschlacht extends EZPlugin implements PluginListener {
 	private void startGame(){
 		if(canGameStart() && isFallDamageClicked && isSnowballDamageClicked && isPvpClicked && isPlayer2Clicked && isColorPicked){
 			hasGameStarted = true;
-			StartGameTask task = new StartGameTask(this, has2Players, TELEPORT_DELAY_IN_SECONDS);  
+			StartGameTask task = new StartGameTask(has2Players, TELEPORT_DELAY_IN_SECONDS);  
 			Canary.getServer().addSynchronousTask(task);
 		}
 	}

@@ -16,7 +16,6 @@ import net.canarymod.hook.system.LoadWorldHook;
 import net.canarymod.hook.player.ConnectionHook;
 import net.canarymod.hook.player.DisconnectionHook;
 import net.canarymod.chat.ChatFormat;
-import utils.DatabaseType;
 import utils.Utils;
 
 public class SessionSpy extends EZPlugin implements PluginListener{

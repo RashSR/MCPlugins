@@ -3,7 +3,6 @@ import net.canarymod.Canary;
 import net.canarymod.commandsys.*;
 import net.canarymod.chat.MessageReceiver;
 import com.pragprog.ahmine.ez.EZPlugin;
-import net.canarymod.tasks.ServerTask;
 import net.canarymod.chat.ChatFormat;
 import utils.Utils;
 

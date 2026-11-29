@@ -1,7 +1,4 @@
 package events;
-import java.util.Date;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import net.canarymod.Canary;
 import net.canarymod.commandsys.*;
 import net.canarymod.chat.MessageReceiver;

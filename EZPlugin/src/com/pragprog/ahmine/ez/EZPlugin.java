@@ -12,19 +12,14 @@ import net.canarymod.logger.Logman;
 import net.canarymod.Canary;
 import net.canarymod.commandsys.CommandListener;
 import net.canarymod.commandsys.CommandDependencyException;
-import net.canarymod.chat.MessageReceiver;
 import net.canarymod.api.world.position.Location;
-import net.canarymod.api.entity.living.humanoid.Player;
 import net.canarymod.api.world.effects.SoundEffect;
 import net.canarymod.api.factory.EntityFactory;
 import net.canarymod.api.entity.EntityType;
 import net.canarymod.api.entity.living.LivingBase;
 import net.canarymod.api.entity.living.EntityLiving;
 import net.canarymod.api.world.effects.Particle;
-import net.canarymod.api.world.effects.Particle.Type;
-import net.canarymod.api.world.blocks.Block;
 import net.canarymod.api.world.blocks.BlockType;
-import net.canarymod.api.world.position.Vector3D;
 import java.util.ArrayList;
 
 public class EZPlugin extends Plugin implements CommandListener {

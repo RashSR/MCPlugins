@@ -1,10 +1,8 @@
 package utils;
 import java.util.ArrayList;
-import com.pragprog.ahmine.ez.EZPlugin;
 import net.canarymod.Canary;
 import net.canarymod.tasks.ServerTask;
 import net.canarymod.api.world.effects.Particle;
-import net.canarymod.api.world.effects.Particle.Type;
 import net.canarymod.api.world.position.Location;
 
 public class SpawnParticlesTask extends ServerTask{

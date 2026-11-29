@@ -7,7 +7,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import com.pragprog.ahmine.ez.EZPlugin;
 import net.canarymod.api.world.position.Location;

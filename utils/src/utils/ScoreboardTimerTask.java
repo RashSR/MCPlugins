@@ -1,7 +1,6 @@
 package utils;
 import net.canarymod.Canary;
 import net.canarymod.tasks.ServerTask;
-import utils.Utils;
 import net.canarymod.api.scoreboard.*;
 
 public class ScoreboardTimerTask extends ServerTask{

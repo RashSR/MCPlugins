@@ -1,16 +1,8 @@
 package countdown;
 import net.canarymod.Canary;
-import net.canarymod.commandsys.*;
-import net.canarymod.chat.MessageReceiver;
-import net.canarymod.api.entity.living.humanoid.Player;
-import com.pragprog.ahmine.ez.EZPlugin;
 import net.canarymod.tasks.ServerTask;
 import utils.Utils;
 import net.canarymod.chat.ChatFormat;
-import net.canarymod.api.world.effects.SoundEffect;
-import net.canarymod.api.world.position.Location;
-import net.canarymod.api.world.World;
-
 public class CountdownTask extends ServerTask {
 
     private int timeInSeconds;

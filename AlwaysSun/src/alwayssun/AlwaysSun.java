@@ -5,7 +5,6 @@ import net.canarymod.hook.HookHandler;
 import net.canarymod.plugin.PluginListener;
 import net.canarymod.hook.world.WeatherChangeHook;
 import net.canarymod.hook.world.TimeChangeHook;
-import net.canarymod.api.world.World;
 
 public class AlwaysSun extends EZPlugin implements PluginListener{
   
