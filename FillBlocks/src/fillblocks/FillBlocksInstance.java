@@ -34,10 +34,10 @@ public class FillBlocksInstance {
     }
 
     private void showStartMessage(){
-        String serverMessage = ChatFormat.DARK_GREEN + "FillBlocks ist jetzt " + ChatFormat.GOLD + 
+        String playerMessage = ChatFormat.DARK_GREEN + "FillBlocks ist jetzt " + ChatFormat.GOLD + 
         "aktiviert" + ChatFormat.DARK_GREEN + ". \nGeben sie den" + ChatFormat.GOLD + 
         "Startblock" + ChatFormat.DARK_GREEN + " an.";
-        Utils.BroadcastServerMessage(FillBlocks.pluginName, serverMessage);
+        Utils.ShowPlayerMessage(player, FillBlocks.pluginName, playerMessage);
     }
 
     private void givePlayerStartItems(){
@@ -71,30 +71,30 @@ public class FillBlocksInstance {
             firstBlock = clickedBlock;
             this.state = PluginState.FIRST_BLOCK_SELECTED;
 
-            String serverMessage = ChatFormat.GOLD + "Startblock" + ChatFormat.DARK_GREEN + " hat die Koordinaten " + 
+            String playerMessage = ChatFormat.GOLD + "Startblock" + ChatFormat.DARK_GREEN + " hat die Koordinaten " + 
                 ChatFormat.GOLD + firstBlock.getX() + ChatFormat.DARK_GREEN + ", " + ChatFormat.GOLD + firstBlock.getY() + 
                 ChatFormat.DARK_GREEN + ", " + ChatFormat.GOLD + firstBlock.getZ() + ChatFormat.DARK_GREEN + ".";
-            Utils.BroadcastServerMessage(FillBlocks.pluginName, serverMessage);
+            Utils.ShowPlayerMessage(player, FillBlocks.pluginName, playerMessage);
 
-            serverMessage = ChatFormat.DARK_GREEN + "Geben sie den " + ChatFormat.GOLD + "Zielblock" + ChatFormat.DARK_GREEN + " an.";
-            Utils.BroadcastServerMessage(FillBlocks.pluginName, serverMessage);
+            playerMessage = ChatFormat.DARK_GREEN + "Geben sie den " + ChatFormat.GOLD + "Zielblock" + ChatFormat.DARK_GREEN + " an.";
+            Utils.ShowPlayerMessage(player, FillBlocks.pluginName, playerMessage);
         }
         else if(this.state == PluginState.FIRST_BLOCK_SELECTED){
             secondBlock = clickedBlock;
             this.state = PluginState.SECOND_BLOCK_SELECTED;
             
-            String serverMessage = ChatFormat.GOLD + "Zielblock" + ChatFormat.DARK_GREEN + " hat die Koordinaten " +
+            String playerMessage = ChatFormat.GOLD + "Zielblock" + ChatFormat.DARK_GREEN + " hat die Koordinaten " +
                 ChatFormat.GOLD + secondBlock.getX() + ChatFormat.DARK_GREEN + ", " + ChatFormat.GOLD + secondBlock.getY() +
                 ChatFormat.DARK_GREEN + ", " + ChatFormat.GOLD + secondBlock.getZ() + ChatFormat.DARK_GREEN + ".";
-            Utils.BroadcastServerMessage(FillBlocks.pluginName, serverMessage);
+            Utils.ShowPlayerMessage(player, FillBlocks.pluginName, playerMessage);
             
             int totalBlocks = Utils.CalculateBlockCountInVolume(firstBlock, secondBlock);
-            serverMessage = ChatFormat.DARK_GREEN + "Es wurden " + ChatFormat.GOLD + totalBlocks + ChatFormat.DARK_GREEN + " Bloecke erfasst.";
-            Utils.BroadcastServerMessage(FillBlocks.pluginName, serverMessage);
+            playerMessage = ChatFormat.DARK_GREEN + "Es wurden " + ChatFormat.GOLD + totalBlocks + ChatFormat.DARK_GREEN + " Bloecke erfasst.";
+            Utils.ShowPlayerMessage(player, FillBlocks.pluginName, playerMessage);
 
-            serverMessage = ChatFormat.DARK_GREEN + "Geben sie den " + ChatFormat.GOLD + "BlockTyp" + ChatFormat.DARK_GREEN + 
+            playerMessage = ChatFormat.DARK_GREEN + "Geben sie den " + ChatFormat.GOLD + "BlockTyp" + ChatFormat.DARK_GREEN + 
                 " an. Klicken sie hierfür auf den gewünschten Block oder das BlazeRod Item in der Hotbar.";
-            Utils.BroadcastServerMessage(FillBlocks.pluginName, serverMessage);
+            Utils.ShowPlayerMessage(player, FillBlocks.pluginName, playerMessage);
         }
         //Is needed to determine to which blocktype the selected blocks are changed
         else if(this.state == PluginState.SECOND_BLOCK_SELECTED){
@@ -107,10 +107,10 @@ public class FillBlocksInstance {
 
         //the result of getMachineName is e.g. "minecraft:grass" -> show user only the blockType after minecraft:
         String typeString = ChatFormat.GOLD + blockType.getMachineName().split(":")[1];
-        String serverMessage = ChatFormat.DARK_GREEN + "Es wurden " + ChatFormat.GOLD + blocksChanged + 
+        String playerMessage = ChatFormat.DARK_GREEN + "Es wurden " + ChatFormat.GOLD + blocksChanged + 
             ChatFormat.DARK_GREEN + " Bloecke durch " + typeString + ChatFormat.DARK_GREEN + 
             " ersetzt. \nFillBlocks ist jetzt " + ChatFormat.GOLD + "deaktiviert" + ChatFormat.DARK_GREEN + ".";
-        Utils.BroadcastServerMessage(FillBlocks.pluginName, serverMessage);
+        Utils.ShowPlayerMessage(player, FillBlocks.pluginName, playerMessage);
         resetPlugin();
     }
 
@@ -144,7 +144,7 @@ public class FillBlocksInstance {
     }
 
     public void resetPlugin(){
-        Utils.BroadcastServerMessage(FillBlocks.pluginName, ChatFormat.RED + "Plugin wurde zurueckgesetzt.");
+        Utils.ShowPlayerMessage(player, FillBlocks.pluginName, ChatFormat.RED + "Plugin wurde zurueckgesetzt.");
         this.state = PluginState.NOT_ENABLED;
     }
 

@@ -74,6 +74,12 @@ public class Utils extends EZPlugin{
       Canary.instance().getServer().broadcastMessage(serverMessage);
   }
 
+  public static void ShowPlayerMessage(Player player, String pluginName, String message){
+    String plugin = ChatFormat.DARK_AQUA + pluginName;
+    String playerMessage = plugin + " " + ChatFormat.DARK_GREEN + message;
+    player.message(playerMessage);
+  }
+
   public static void BroadcastWrongArgumentLengthMessage(String pluginName){
     String serverMessage = ChatFormat.DARK_GREEN + "Falsche Anzahl an Argumenten!";
     Utils.BroadcastServerMessage(pluginName, serverMessage);

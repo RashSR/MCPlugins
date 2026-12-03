@@ -30,13 +30,14 @@ public class FillBlocks extends EZPlugin implements PluginListener{
             toolTip = "/fillblocks")
   public void FillBlocksCommand(MessageReceiver caller, String[] args) {
     if (caller instanceof Player player) { 
-      if(args.length == 1)
+      if(args.length == 1){
         if (!activePluginInstances.containsKey(player))
           activePluginInstances.put(player, new FillBlocksInstance(player));
-                        
+      }                 
       else if(args.length == 2){
         if(args[1].equalsIgnoreCase("reset") && activePluginInstances.containsKey(player))
           activePluginInstances.get(player).resetPlugin();
+          
         else if (args[1].equalsIgnoreCase("remove"))
           activePluginInstances.remove(player);
       }
