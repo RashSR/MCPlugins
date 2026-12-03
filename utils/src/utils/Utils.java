@@ -36,8 +36,8 @@ public class Utils extends EZPlugin{
   public static int SPECTATOR_MODE = 3;
 
   public static final int TICKS_PER_SECOND = 20;
-
-  public static final String EVENT_FILE_PATH = "C:/Users/R/Desktop/server/config/events.txt";
+  
+  public static final String EVENT_FILE_PATH = new File(System.getProperty("user.dir"), "config/events.txt").getAbsolutePath();
 
   public static Location HubLocation = new Location(251, 71, 262);
   public static Location ZombieLocation = new Location(256, 71, 546);
