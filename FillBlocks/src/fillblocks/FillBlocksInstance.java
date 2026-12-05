@@ -1,12 +1,20 @@
 package fillblocks;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
 import net.canarymod.Canary;
 import net.canarymod.api.entity.living.humanoid.Player;
 import utils.Utils;
 import net.canarymod.chat.ChatFormat;
+import net.minecraft.nbt.CompressedStreamTools;
 import net.canarymod.api.factory.ItemFactory;
 import net.canarymod.api.inventory.Item;
 import net.canarymod.api.inventory.ItemType;
+import net.canarymod.api.nbt.CanaryCompoundTag;
+import net.canarymod.api.nbt.CompoundTag;
 import net.canarymod.api.world.blocks.BlockType;
+import net.canarymod.api.world.blocks.TileEntity;
+import net.canarymod.api.world.blocks.properties.BlockProperty;
 import net.canarymod.api.world.blocks.Block;
 import net.canarymod.api.world.position.Location;
 import net.canarymod.api.world.World;
@@ -44,17 +52,26 @@ public class FillBlocksInstance {
         ItemFactory factory = Canary.factory().getItemFactory();
         Item airItem = factory.newItem(ItemType.BlazeRod);
         Item restartItem = factory.newItem(ItemType.Stick);
+        Item storeItem = factory.newItem(ItemType.GoldHoe);
+        Item retrieveItem = factory.newItem(ItemType.DiamondHoe);
         Item resetItem = factory.newItem(ItemType.Bone);
+        
 
         airItem.setDisplayName(ChatFormat.BLUE + "Bloecke zu Luft");
         restartItem.setDisplayName(ChatFormat.GREEN + "Neustart");
+        storeItem.setDisplayName(ChatFormat.GOLD + "Store Item");
+        retrieveItem.setDisplayName(ChatFormat.DARK_PURPLE + "Retrieve Item");
         resetItem.setDisplayName(ChatFormat.RED + "Reset");
+        
 
         player.getInventory().setSlot(0, restartItem);
         player.getInventory().setSlot(1, airItem);
+        player.getInventory().setSlot(4, storeItem);
+        player.getInventory().setSlot(5, retrieveItem);
         player.getInventory().setSlot(8, resetItem);  
     }
 
+    ArrayList<StoredBlock> extracted;
     public void handleItemUseHookEvent(Item heldItem){
         if(heldItem.getType() == ItemType.Stick && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.GREEN + "Neustart") && this.state == PluginState.NOT_ENABLED)
             startPlugin();
@@ -63,8 +80,192 @@ public class FillBlocksInstance {
                 resetPlugin();
             else if(heldItem.getType() == ItemType.BlazeRod && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.BLUE + "Bloecke zu Luft") && this.state == PluginState.SECOND_BLOCK_SELECTED)
                 changeBlocks(BlockType.Air, null);
+            else if(heldItem.getType() == ItemType.GoldHoe && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.GOLD + "Store Item") && this.state == PluginState.SECOND_BLOCK_SELECTED){
+                extracted = extractSelectedBlocks();
+
+                Canary.log.info("Extracted blocks: " + extracted.size());
+
+                for (StoredBlock block : extracted) {
+                    if (block.getTypeId() != 0) {
+                        Canary.log.info(
+                            "Block " + block.getTypeId() +
+                            " data=" + block.getData() +
+                            " properties=" + block.getProperties() +
+                            " NBT=" + (block.getTileEntityData() != null)
+                        );
+                    }
+                }
+                this.state = PluginState.BLOCKS_COPIED;
+            }
+            else if(heldItem.getType() == ItemType.DiamondHoe && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.DARK_PURPLE + "Retrieve Item") && this.state == PluginState.BLOCKS_COPIED){
+                pasteBlocks(player, extracted);
+            }
+
         }
     }
+    
+
+    private ArrayList<Block> getAllSelectedBlocks(){
+        int xmin = Math.min(firstBlock.getX(), secondBlock.getX());
+        int xmax = Math.max(firstBlock.getX(), secondBlock.getX());
+        int ymin = Math.min(firstBlock.getY(), secondBlock.getY());
+        int ymax = Math.max(firstBlock.getY(), secondBlock.getY());
+        int zmin = Math.min(firstBlock.getZ(), secondBlock.getZ());
+        int zmax = Math.max(firstBlock.getZ(), secondBlock.getZ());
+        World world = firstBlock.getWorld();
+
+        ArrayList<Block> blocks = new ArrayList<>();
+        for(int x = xmin; x <= xmax; x++){
+            for(int y = ymin; y <= ymax; y++){
+                for(int z = zmin; z <= zmax; z++){
+                    Block block = world.getBlockAt(x, y, z);
+                    blocks.add(block);
+                }
+            }
+        }
+        return blocks;
+    }
+
+
+    private ArrayList<StoredBlock> extractSelectedBlocks() {
+
+        int xmin = Math.min(firstBlock.getX(), secondBlock.getX());
+        int ymin = Math.min(firstBlock.getY(), secondBlock.getY());
+        int zmin = Math.min(firstBlock.getZ(), secondBlock.getZ());
+
+        ArrayList<StoredBlock> storedBlocks = new ArrayList<>();
+
+        for (Block block : getAllSelectedBlocks()) {
+
+            int relativeX = block.getX() - xmin;
+            int relativeY = block.getY() - ymin;
+            int relativeZ = block.getZ() - zmin;
+
+            short typeId = block.getTypeId();
+            short data = block.getData();
+
+            StringBuilder propertyBuilder = new StringBuilder();
+
+            for (BlockProperty property : block.getPropertyKeys()) {
+                if (propertyBuilder.length() > 0) {
+                    propertyBuilder.append(",");
+                }
+
+                propertyBuilder.append(property.getName())
+                            .append("=")
+                            .append(block.getValue(property));
+            }
+
+            String properties = propertyBuilder.toString();
+
+            byte[] tileEntityData = null;
+
+            TileEntity tileEntity = block.getTileEntity();
+
+            if (tileEntity != null) {
+                try {
+                    CompoundTag tag = tileEntity.writeToTag(
+                        Canary.factory().getNBTFactory().newCompoundTag("")
+                    );
+
+                    ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+                    CompressedStreamTools.a(
+                        ((CanaryCompoundTag) tag).getHandle(),
+                        output
+                    );
+
+                    tileEntityData = output.toByteArray();
+
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            storedBlocks.add(new StoredBlock(
+                relativeX,
+                relativeY,
+                relativeZ,
+                typeId,
+                data,
+                properties,
+                tileEntityData
+            ));
+        }
+
+        return storedBlocks;
+    }
+
+    private void pasteBlocks(Player player, ArrayList<StoredBlock> storedBlocks) {
+        int dx = 0;
+        int dz = 0;
+
+        switch (player.getCardinalDirection()) {
+            case NORTH:     dz = -1; break;
+            case NORTHEAST: dx = 1; dz = -1; break;
+            case EAST:      dx = 1; break;
+            case SOUTHEAST: dx = 1; dz = 1; break;
+            case SOUTH:     dz = 1; break;
+            case SOUTHWEST: dx = -1; dz = 1; break;
+            case WEST:      dx = -1; break;
+            case NORTHWEST: dx = -1; dz = -1; break;
+            default: return;
+        }
+
+        int originX = (int) Math.floor(player.getX()) + dx * 3;
+        int originY = (int) Math.floor(player.getY());
+        int originZ = (int) Math.floor(player.getZ());
+
+        World world = player.getWorld();
+
+        // Pass 1: Place all blocks.
+        for (StoredBlock stored : storedBlocks) {
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            world.setBlockAt(x, y, z, stored.getTypeId(), stored.getData());
+        }
+
+        // Pass 2: Restore block properties.
+        for (StoredBlock stored : storedBlocks) {
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            Block block = world.getBlockAt(x, y, z);
+
+            String properties = stored.getProperties();
+
+            if (properties == null || properties.isEmpty()) {
+                continue;
+            }
+
+            for (String entry : properties.split(",")) {
+                String[] parts = entry.split("=", 2);
+
+                if (parts.length != 2) {
+                    continue;
+                }
+
+                BlockProperty property = block.getPropertyForName(parts[0]);
+
+                if (property == null) {
+                    continue;
+                }
+
+                for (Comparable value : property.getAllowedValues()) {
+                    if (String.valueOf(value).equalsIgnoreCase(parts[1])) {
+                        block.setPropertyValue(property, value);
+                        break;
+                    }
+                }
+            }
+
+            block.update();
+        }
+    }
+
 
     public void handleBlockSelection(Block clickedBlock){
         if(this.state == PluginState.ENABLED){
