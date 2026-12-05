@@ -93,7 +93,9 @@ public class CandyCane extends EZPlugin{
             x = randNumBetween(xzVals[0], xzVals[1]);
             z = randNumBetween(xzVals[2], xzVals[3]);
             CandyCane cc = new CandyCane(maxHeight, new Location(x, y, z), world);
-            if(!cc.IsTrunkPlaceable()){
+            if(cc.IsTrunkPlaceable()){
+                candyCanes.add(cc);
+            }else{
                 i--;
                 quitCond++;
                 if(quitCond > 100){
