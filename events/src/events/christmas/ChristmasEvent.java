@@ -15,6 +15,7 @@ import java.util.Map;
 import events.IEvent;
 import events.BlockLocationLoader;
 import utils.ServerEventType;
+import net.canarymod.hook.world.BlockUpdateHook;
 
 public class ChristmasEvent extends EZPlugin implements IEvent, PluginListener{
     private Map<BlockType, ArrayList<Location>> eventBlocks = new HashMap<>();
@@ -76,6 +77,13 @@ public class ChristmasEvent extends EZPlugin implements IEvent, PluginListener{
     @HookHandler
     public void LeafDecayHookEvent(LeafDecayHook event){
         if(isRunning)
+            event.setCanceled();
+    }
+
+    //Stops snow from melting
+    @HookHandler
+    public void BlockUpdateHookEvent(BlockUpdateHook event) {
+        if(isRunning && event.getBlock().getType() == BlockType.Snow && event.getNewBlockType() == BlockType.Air)
             event.setCanceled();
     }
 
