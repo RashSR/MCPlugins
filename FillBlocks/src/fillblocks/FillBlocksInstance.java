@@ -235,6 +235,33 @@ public class FillBlocksInstance {
             world.setBlockAt(x, y, z, stored.getTypeId());
         }
 
+        // Pass 1b: Place wall signs with the correct orientation.
+        for (StoredBlock stored : storedBlocks) {
+            if (stored.getTypeId() != 68) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            Block block = world.getBlockAt(x, y, z);
+            block.setTypeId((short) 68);
+
+            BlockProperty facing = block.getPropertyForName("facing");
+
+            if (facing != null) {
+                for (Comparable value : facing.getAllowedValues()) {
+                    if (String.valueOf(value).equalsIgnoreCase("east")) {
+                        block.setPropertyValue(facing, value);
+                        break;
+                    }
+                }
+            }
+
+            block.update();
+        }
+
         // Pass 2: Restore block properties.
         for (StoredBlock stored : storedBlocks) {
             int x = originX + stored.getX();
