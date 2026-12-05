@@ -12,7 +12,7 @@ public class CandyCane extends EZPlugin{
 
     private BlockType[] material = {BlockType.RedstoneBlock, BlockType.QuartzBlock};
     private int offset;
-    private ArrayList<Location> candyStickElements;
+    private ArrayList<Location> candyStickElements = new ArrayList<>();
     private Location startLocation;
     private final int MINIMUM_HEIGHT = 5;
     private final int DISTANCE_BETWEEN_TRUNKS = 2;
