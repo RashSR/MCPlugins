@@ -346,12 +346,29 @@ public class Quidditch extends EZPlugin implements PluginListener, IServerTaskCa
   }
 
   private boolean hasPlayerStartedGame = false;
-  private final Location QuidditchMapSignLocation = new Location(252, 54, 266);
-  private final Location SnowMapSignLocation = new Location(252, 54, 267);
-  private final Location NetherMapSignLocation = new Location(252, 54, 268);
-  private final Location ShriekingShackMapSignLocation = new Location(252, 54, 269);
-  private final Location ChristmasMapSignLocation = new Location(252, 54, 270);
-  private final Location RandomMapSignLocation = new Location(252, 54, 265);
+  private Location QuidditchMapSignLocation;
+  private Location SnowMapSignLocation;
+  private Location NetherMapSignLocation;
+  private Location ShriekingShackMapSignLocation;
+  private Location ChristmasMapSignLocation;
+  private Location RandomMapSignLocation;
+
+  //Is needed to ensure that world is not loaded twice during plugin init
+  private void initializeMapSignLocations() {
+      if (mapSignLocationsInitialized)
+          return;
+
+      QuidditchMapSignLocation = new Location(252, 54, 266);
+      SnowMapSignLocation = new Location(252, 54, 267);
+      NetherMapSignLocation = new Location(252, 54, 268);
+      ShriekingShackMapSignLocation = new Location(252, 54, 269);
+      ChristmasMapSignLocation = new Location(252, 54, 270);
+      RandomMapSignLocation = new Location(252, 54, 265);
+
+      mapSignLocationsInitialized = true;
+  }
+
+  private boolean mapSignLocationsInitialized = false;
 
   @HookHandler
   public void BlockRightClickHookEvent(BlockRightClickHook event){
@@ -361,6 +378,7 @@ public class Quidditch extends EZPlugin implements PluginListener, IServerTaskCa
     BlockType clickedType = clickedBlock.getType();
 
     if(clickedType == BlockType.WallSign){
+      initializeMapSignLocations();
       //early return to avoid multiple starts
       if(hasPlayerStartedGame){
         Utils.BroadcastServerMessage(pluginName, ChatFormat.RED + "Du hast bereits ein Spiel gestartet!");

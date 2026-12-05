@@ -43,10 +43,10 @@ public class bedwars extends EZPlugin implements PluginListener{
   private final int BRONZE_SPAWN_DELAY_IN_SECONDS = 2;
   private final int IRON_SPAWN_DELAY_IN_SECONDS = 17;
   private final int GOLD_SPAWN_DELAY_IN_SECONDS = 25;
-  private Location teamPurpleBedLocation = new Location(321, 228, 396);
-  private Location teamYellowBedLocation = new Location(430, 228, 504);
-  private Location teamGreenBedLocation = new Location(536, 228, 394);     
-  private Location teamRedBedLocation = new Location(427, 228, 287);
+  private Location teamPurpleBedLocation;
+  private Location teamYellowBedLocation;
+  private Location teamGreenBedLocation;     
+  private Location teamRedBedLocation;
 
   @Override
   public boolean enable() {  
@@ -103,6 +103,11 @@ public class bedwars extends EZPlugin implements PluginListener{
   }
 
   public void startBedwarsGame(){
+    //Is needed to ensure that world is not loaded twice during plugin init
+    teamPurpleBedLocation = new Location(321, 228, 396);
+    teamYellowBedLocation = new Location(430, 228, 504);
+    teamGreenBedLocation = new Location(536, 228, 394);  
+    teamRedBedLocation = new Location(427, 228, 287);
     if(farmcounter > mapcounter)
       farm = true;
 

@@ -44,11 +44,13 @@ public class Schneeballschlacht extends EZPlugin implements PluginListener {
 	private int SNOWBALL_DAMAGE = 2;
 
 	protected static final String pluginName = "[Schneeballschlacht]";
-	private final Location SnowballHubLocation = new Location(35, 67, 259);
-	private final Location redstoneLampFallDamageLocation = new Location(25, 68, 261);
-	private final Location redstoneLampDifficultyLocation = new Location(31, 68, 255);
-	private final Location redstoneLampPlayerCountLocation = new Location(37, 68, 261);
-	private final Location redstoneLampPVPPVELocation = new Location(31, 68, 267);
+	private Location SnowballHubLocation;
+	private Location redstoneLampFallDamageLocation;
+	private Location redstoneLampDifficultyLocation;
+	private Location redstoneLampPlayerCountLocation;
+	private Location redstoneLampPVPPVELocation;
+	private boolean locationsInitialized = false;
+
 	private final int TELEPORT_DELAY_IN_SECONDS = 10;
 	private final BlockType redstoneLampOffBlockType = BlockType.RedstoneBlock;
 	private final BlockType redstoneLampOnBlockType = BlockType.EmeraldBlock;
@@ -199,6 +201,20 @@ public class Schneeballschlacht extends EZPlugin implements PluginListener {
 		}
 	}
 
+	//Is needed to ensure that world is not loaded twice during plugin init
+	private void initializeLocations() {
+		if (locationsInitialized)
+			return;
+
+		SnowballHubLocation = new Location(35, 67, 259);
+		redstoneLampFallDamageLocation = new Location(25, 68, 261);
+		redstoneLampDifficultyLocation = new Location(31, 68, 255);
+		redstoneLampPlayerCountLocation = new Location(37, 68, 261);
+		redstoneLampPVPPVELocation = new Location(31, 68, 267);
+
+		locationsInitialized = true;
+	}
+
     @HookHandler
   	public void BlockRightClickHookEvent(BlockRightClickHook event){
 		Block clickedBlock = event.getBlockClicked();
@@ -207,6 +223,7 @@ public class Schneeballschlacht extends EZPlugin implements PluginListener {
 		int clickedY = clickedBlock.getY();
 		int clickedZ = clickedBlock.getZ();
 		Player player = event.getPlayer();
+		initializeLocations();
 
 		if(teamColor.size() > 1)
 			playerList = Canary.getServer().getPlayerList();
