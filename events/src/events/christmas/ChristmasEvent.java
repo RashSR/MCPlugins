@@ -3,9 +3,11 @@ import net.canarymod.api.world.position.Location;
 import net.canarymod.api.world.blocks.Block;
 import net.canarymod.api.world.blocks.BlockType;
 import com.pragprog.ahmine.ez.EZPlugin;
+import net.canarymod.Canary;
 import net.canarymod.api.world.World;
 import net.canarymod.hook.HookHandler;
 import net.canarymod.hook.world.LeafDecayHook;
+import net.canarymod.plugin.PluginListener;
 import utils.Utils;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +16,7 @@ import events.IEvent;
 import events.BlockLocationLoader;
 import utils.ServerEventType;
 
-public class ChristmasEvent extends EZPlugin implements IEvent{
+public class ChristmasEvent extends EZPlugin implements IEvent, PluginListener{
     private Map<BlockType, ArrayList<Location>> eventBlocks = new HashMap<>();
 
     private ArrayList<Location> dnaSnow;
@@ -29,6 +31,7 @@ public class ChristmasEvent extends EZPlugin implements IEvent{
 
     public void startEvent(){
         logger.info("Das Event Christmas wird gestartet.");
+        Canary.hooks().registerListener(this, this);
         candyCanes = CandyCane.MakeCandySticksInArea(new Location(267, 17, 227), new Location(295, 17, 199), CANDY_CANE_MAX_HEIGHT, world);
         placeEventBlocks();
         isRunning = true;
@@ -38,6 +41,7 @@ public class ChristmasEvent extends EZPlugin implements IEvent{
 
     public void endEvent(){
         logger.info("Das Event Christmas wird beendet.");
+        Canary.hooks().unregisterPluginListener(this);
         removeEventBlocks();
         isRunning = false;
         Utils.WriteToEventFile(ServerEventType.NONE);
@@ -67,24 +71,10 @@ public class ChristmasEvent extends EZPlugin implements IEvent{
                 }
             }
         }
-        stopSnowMelt s = new stopSnowMelt();
-        s.start();
-    }
-
-    public class stopSnowMelt extends Thread{
-        public void run(){
-            while(isRunning){
-                for(Location loc : dnaSnow){
-                    if(world.getBlockAt(loc).getType() != BlockType.Snow){
-                        world.setBlockAt(loc, BlockType.Snow);
-                    }
-                }
-            }
-        }
     }
 
     @HookHandler
-    public void stopLeafDecay(LeafDecayHook event){
+    public void LeafDecayHookEvent(LeafDecayHook event){
         if(isRunning)
             event.setCanceled();
     }
@@ -110,7 +100,6 @@ public class ChristmasEvent extends EZPlugin implements IEvent{
 
     private void removeEventBlocks(){
 		for(Map.Entry<BlockType, ArrayList<Location>> entry : eventBlocks.entrySet()){
-			BlockType blockType = entry.getKey();
 			for (Location loc : entry.getValue())
 				world.setBlockAt(loc, BlockType.Air);
 		}
