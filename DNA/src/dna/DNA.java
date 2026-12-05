@@ -127,7 +127,6 @@ public class DNA extends EZPlugin implements PluginListener{
     	Player player = event.getPlayer();
     	Location startingLocation = event.getCurrentLocation();
     	double xa = startingLocation.getX();
-    	double ya = startingLocation.getY();
     	double za = startingLocation.getZ();
     	World world = startingLocation.getWorld();
     	Location destinationLocation = event.getDestination();
@@ -159,10 +158,6 @@ public class DNA extends EZPlugin implements PluginListener{
     	Location pressurePlateLocation = pressurePlate.getLocation();
     	World world = pressurePlateLocation.getWorld();
 
-    	int pressurePlateX = (int)pressurePlateLocation.getX();
-    	int pressurePlateY = (int)pressurePlateLocation.getY();
-    	int pressurePlateZ = (int)pressurePlateLocation.getZ();
-
     	if(!isEnabled && EZPlugin.locEqual(pressurePlateLocation, Utils.PressurePlateHubToDNALocation)){
       		isEnabled = true;
       		placeStartBlock();
@@ -187,15 +182,15 @@ public class DNA extends EZPlugin implements PluginListener{
 		if(isEnabled){
 			Player player = event.getPlayer();
 			Location playerLocation = player.getLocation();
-			double playerY = playerLocation.getY();
 			World world = playerLocation.getWorld();
 			Block blockBelowPlayer = world.getBlockAt(Utils.GetLocationBelowPlayer(player));
-			//TODO: ensure it is the correct block -> use location additonally to blocktype
-			if(blockBelowPlayer.getType() == BlockType.Glass)
+			int currentJumpBlockIndex = jumpedBlockLocations.size() - 1;
+			
+			if(blockBelowPlayer.getType() == BlockType.Glass && locEqual(blockBelowPlayer.getLocation(), jumpedBlockLocations.get(currentJumpBlockIndex)))
 				startGame(player);
-			else if(blockBelowPlayer.getType() == BlockToJumpType)
+			else if(blockBelowPlayer.getType() == BlockToJumpType && locEqual(blockBelowPlayer.getLocation(), jumpedBlockLocations.get(currentJumpBlockIndex)))
 				handleBlockSpawning(player);
-			else if(blockBelowPlayer.getType() == DestinationBlock)
+			else if(blockBelowPlayer.getType() == DestinationBlock && locEqual(blockBelowPlayer.getLocation(), jumpedBlockLocations.get(currentJumpBlockIndex)))
 				handleWinJump(player);
 			else if(hasGameStarted)
 				checkForPlayerFalling(player);
@@ -366,9 +361,8 @@ public class DNA extends EZPlugin implements PluginListener{
 		this.jumpedBlocksScore.setScore(1);
 		this.jumpedBlocksScore.update();
 	}
-
+	
 	private void placeStartBlock(){
-		FileLoader fl = new FileLoader("C:/Users/R/Desktop/server/config/events.txt");
 		Location zeroLocation = new Location(0, 0, 0);
 		Location startglas = new Location(281, 18, 213);
 		startglas.getWorld().setBlockAt(startglas, BlockType.Glass);
