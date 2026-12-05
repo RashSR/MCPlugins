@@ -85,19 +85,6 @@ public class FillBlocksInstance {
                 extracted = extractSelectedBlocks();
 
                 Canary.log.info("Extracted blocks: " + extracted.size());
-
-                for (StoredBlock block : extracted) {
-                    if (block.getTypeId() != 0) {
-                        /*
-                        Canary.log.info(
-                            "Block " + block.getTypeId() +
-                            " data=" + block.getData() +
-                            " properties=" + block.getProperties() +
-                            " NBT=" + (block.getTileEntityData() != null)
-                        );
-                        */
-                    }
-                }
                 this.state = PluginState.BLOCKS_COPIED;
             }
             else if(heldItem.getType() == ItemType.DiamondHoe && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.DARK_PURPLE + "Retrieve Item") && this.state == PluginState.BLOCKS_COPIED){
@@ -159,6 +146,20 @@ public class FillBlocksInstance {
             }
 
             String properties = propertyBuilder.toString();
+            if (block.getTypeId() == 68 ||
+                block.getTypeId() == 43 ||
+                block.getTypeId() == 44 ||
+                block.getTypeId() == 53 ||
+                block.getTypeId() == 67 ||
+                block.getTypeId() == 128 || block.getTypeId() == 164) {
+
+                Canary.log.info(
+                    "EXTRACT: ID=" + block.getTypeId()
+                    + " Data=" + block.getData()
+                    + " Properties=" + properties
+                    + " Position=" + block.getX() + "," + block.getY() + "," + block.getZ()
+                );
+            }
 
             byte[] tileEntityData = null;
 
@@ -223,11 +224,15 @@ public class FillBlocksInstance {
 
         // Pass 1: Place all blocks.
         for (StoredBlock stored : storedBlocks) {
+            if (stored.getTypeId() == 68) {
+                continue;
+            }
+
             int x = originX + stored.getX();
             int y = originY + stored.getY();
             int z = originZ + stored.getZ();
 
-            world.setBlockAt(x, y, z, stored.getTypeId(), stored.getData());
+            world.setBlockAt(x, y, z, stored.getTypeId());
         }
 
         // Pass 2: Restore block properties.
@@ -253,19 +258,58 @@ public class FillBlocksInstance {
 
                 BlockProperty property = block.getPropertyForName(parts[0]);
 
+                if (stored.getTypeId() == 44) {
+                    Canary.log.info(
+                        "PROPERTY: name=" + parts[0]
+                        + " storedValue=" + parts[1]
+                        + " property=" + property
+                        + " allowedValues=" +
+                        (property == null ? "null" : property.getAllowedValues())
+                    );
+                }
+
                 if (property == null) {
                     continue;
                 }
 
+                String storedValue = parts[1].toUpperCase();
+
+                if (parts[0].equals("half")) {
+                    if (storedValue.equals("LOWER")) {
+                        storedValue = "bottom";
+                    } else if (storedValue.equals("UPPER")) {
+                        storedValue = "top";
+                    }
+                }
+
+                if (parts[0].equals("variant") && storedValue.equals("SAND")) {
+                    storedValue = "sandstone";
+                }
+
                 for (Comparable value : property.getAllowedValues()) {
-                    if (String.valueOf(value).equalsIgnoreCase(parts[1])) {
+                    if (String.valueOf(value).equalsIgnoreCase(storedValue)) {
                         block.setPropertyValue(property, value);
                         break;
                     }
                 }
             }
 
+            if (stored.getTypeId() == 44) {
+                Canary.log.info(
+                    "PASTE SLAB before update: "
+                    + "Stored=" + stored.getProperties()
+                    + " Current=" + block.getProperties()
+                );
+            }
+
             block.update();
+
+            if (stored.getTypeId() == 44) {
+                Canary.log.info(
+                    "PASTE SLAB after update: "
+                    + block.getProperties()
+                );
+            }
         }
 
         // Pass 3: Restore TileEntity data.
