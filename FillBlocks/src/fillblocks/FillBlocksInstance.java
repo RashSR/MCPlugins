@@ -1,4 +1,5 @@
 package fillblocks;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -87,12 +88,14 @@ public class FillBlocksInstance {
 
                 for (StoredBlock block : extracted) {
                     if (block.getTypeId() != 0) {
+                        /*
                         Canary.log.info(
                             "Block " + block.getTypeId() +
                             " data=" + block.getData() +
                             " properties=" + block.getProperties() +
                             " NBT=" + (block.getTileEntityData() != null)
                         );
+                        */
                     }
                 }
                 this.state = PluginState.BLOCKS_COPIED;
@@ -100,7 +103,6 @@ public class FillBlocksInstance {
             else if(heldItem.getType() == ItemType.DiamondHoe && heldItem.getDisplayName().equalsIgnoreCase(ChatFormat.DARK_PURPLE + "Retrieve Item") && this.state == PluginState.BLOCKS_COPIED){
                 pasteBlocks(player, extracted);
             }
-
         }
     }
     
@@ -164,9 +166,7 @@ public class FillBlocksInstance {
 
             if (tileEntity != null) {
                 try {
-                    CompoundTag tag = tileEntity.writeToTag(
-                        Canary.factory().getNBTFactory().newCompoundTag("")
-                    );
+                    CompoundTag tag = tileEntity.getDataTag();
 
                     ByteArrayOutputStream output = new ByteArrayOutputStream();
 
@@ -176,6 +176,9 @@ public class FillBlocksInstance {
                     );
 
                     tileEntityData = output.toByteArray();
+                    if (block.getTypeId() == 68 || block.getTypeId() == 146) {
+                        Canary.log.info("NBT for block " + block.getTypeId() + ": " + tag);
+                    }
 
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -264,8 +267,43 @@ public class FillBlocksInstance {
 
             block.update();
         }
-    }
 
+        // Pass 3: Restore TileEntity data.
+        for (StoredBlock stored : storedBlocks) {
+            byte[] nbtData = stored.getTileEntityData();
+
+            if (nbtData == null) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            try {
+                CompoundTag tag = new CanaryCompoundTag(
+                    CompressedStreamTools.a(
+                        new ByteArrayInputStream(nbtData)
+                    )
+                );
+
+                // Replace original coordinates with destination coordinates.
+                tag.put("x", x);
+                tag.put("y", y);
+                tag.put("z", z);
+
+                TileEntity tileEntity = world.getTileEntityAt(x, y, z);
+
+                if (tileEntity != null) {
+                    tileEntity.readFromTag(tag);
+                    tileEntity.update();
+                }
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
     public void handleBlockSelection(Block clickedBlock){
         if(this.state == PluginState.ENABLED){
