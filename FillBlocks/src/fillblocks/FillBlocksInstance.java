@@ -226,8 +226,8 @@ public class FillBlocksInstance {
 
         // Pass 1: Place all blocks.
         for (StoredBlock stored : storedBlocks) {
-            //Skip signs and doors
-            if (stored.getTypeId() == 68 || stored.getTypeId() == 193) {
+            //Skip signs, doors and torches
+            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50) {
                 continue;
             }
 
@@ -300,6 +300,48 @@ public class FillBlocksInstance {
             Canary.log.info("NATIVE DOOR PLACEMENT: "
                 + x + "," + y + "," + z
                 + " facing=" + facing);
+        }
+
+        // Pass 1d: Place torches using native Minecraft block states.
+        for (StoredBlock stored : storedBlocks) {
+
+            if (stored.getTypeId() != 50) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            String facing = "UP";
+
+            for (String property : stored.getProperties().split(",")) {
+                if (property.startsWith("facing=")) {
+                    facing = property.substring("facing=".length());
+                    break;
+                }
+            }
+
+            net.minecraft.util.EnumFacing direction =
+                net.minecraft.util.EnumFacing.valueOf(facing);
+
+            net.minecraft.block.state.IBlockState state =
+                net.minecraft.init.Blocks.aa.P()
+                    .a(net.minecraft.block.BlockTorch.a, direction);
+
+            boolean placed =
+                ((net.canarymod.api.world.CanaryWorld) world).getHandle().a(
+                    new net.minecraft.util.BlockPos(x, y, z),
+                    state,
+                    3
+                );
+
+            Canary.log.info(
+                "NATIVE TORCH PLACEMENT: "
+                + x + "," + y + "," + z
+                + " facing=" + facing
+                + " success=" + placed
+            );
         }
 
         // Pass 2: Restore block properties.
