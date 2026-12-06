@@ -146,14 +146,16 @@ public class FillBlocksInstance {
             }
 
             String properties = propertyBuilder.toString();
+
             if (block.getTypeId() == 68 ||
                 block.getTypeId() == 44 ||
                 block.getTypeId() == 164 ||
                 block.getTypeId() == 50 ||
                 block.getTypeId() == 75 ||
                 block.getTypeId() == 76 ||
-                block.getTypeId() == 177 || 
-                block.getTypeId() == 193) {
+                block.getTypeId() == 177 ||
+                block.getTypeId() == 193 ||
+                block.getTypeId() == 176) {
 
                 Canary.log.info(
                     "EXTRACT: ID=" + block.getTypeId()
@@ -179,7 +181,7 @@ public class FillBlocksInstance {
                     );
 
                     tileEntityData = output.toByteArray();
-                    if (block.getTypeId() == 68 || block.getTypeId() == 146) {
+                    if (block.getTypeId() == 68 || block.getTypeId() == 146 || block.getTypeId() == 176) {
                         Canary.log.info("NBT for block " + block.getTypeId() + ": " + tag);
                     }
 
@@ -322,6 +324,9 @@ public class FillBlocksInstance {
                 }
             }
 
+            if (facing.equals("TOP")) {
+                facing = "UP";
+            }
             net.minecraft.util.EnumFacing direction =
                 net.minecraft.util.EnumFacing.valueOf(facing);
 
