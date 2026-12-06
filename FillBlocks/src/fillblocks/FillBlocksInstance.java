@@ -147,11 +147,13 @@ public class FillBlocksInstance {
 
             String properties = propertyBuilder.toString();
             if (block.getTypeId() == 68 ||
-                block.getTypeId() == 43 ||
                 block.getTypeId() == 44 ||
-                block.getTypeId() == 53 ||
-                block.getTypeId() == 67 ||
-                block.getTypeId() == 128 || block.getTypeId() == 164) {
+                block.getTypeId() == 164 ||
+                block.getTypeId() == 50 ||
+                block.getTypeId() == 75 ||
+                block.getTypeId() == 76 ||
+                block.getTypeId() == 177 || 
+                block.getTypeId() == 193) {
 
                 Canary.log.info(
                     "EXTRACT: ID=" + block.getTypeId()
@@ -224,7 +226,8 @@ public class FillBlocksInstance {
 
         // Pass 1: Place all blocks.
         for (StoredBlock stored : storedBlocks) {
-            if (stored.getTypeId() == 68) {
+            //Skip signs and doors
+            if (stored.getTypeId() == 68 || stored.getTypeId() == 193) {
                 continue;
             }
 
@@ -260,6 +263,43 @@ public class FillBlocksInstance {
             }
 
             block.update();
+        }
+
+        // Pass 1c: Place complete doors using Minecraft's native placement method.
+        for (StoredBlock stored : storedBlocks) {
+
+            if (stored.getTypeId() != 193 ||
+                !stored.getProperties().contains("half=LOWER")) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            // Extract the stored facing direction.
+            String facing = "NORTH";
+
+            for (String property : stored.getProperties().split(",")) {
+                if (property.startsWith("facing=")) {
+                    facing = property.substring("facing=".length());
+                    break;
+                }
+            }
+
+            net.minecraft.util.EnumFacing direction =
+                net.minecraft.util.EnumFacing.valueOf(facing);
+
+            net.minecraft.item.ItemDoor.a(
+                ((net.canarymod.api.world.CanaryWorld) world).getHandle(),
+                new net.minecraft.util.BlockPos(x, y, z),
+                direction,
+                net.minecraft.init.Blocks.at
+            );
+
+            Canary.log.info("NATIVE DOOR PLACEMENT: "
+                + x + "," + y + "," + z
+                + " facing=" + facing);
         }
 
         // Pass 2: Restore block properties.
