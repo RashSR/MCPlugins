@@ -32,12 +32,6 @@ public class FillBlocksInstance {
             throw new IllegalArgumentException(FillBlocks.pluginName + " Player cant be null");
 
         this.player = player;
-
-        Canary.log.info("STONE BUTTON CLASS: "
-            + net.minecraft.init.Blocks.aG.getClass().getName());
-
-        Canary.log.info("WOODEN BUTTON CLASS: "
-            + net.minecraft.init.Blocks.cd.getClass().getName());
         
         startPlugin();
     }
@@ -153,15 +147,7 @@ public class FillBlocksInstance {
 
             String properties = propertyBuilder.toString();
 
-            if (block.getTypeId() == 68 ||
-                block.getTypeId() == 44 ||
-                block.getTypeId() == 164 ||
-                block.getTypeId() == 50 ||
-                block.getTypeId() == 75 ||
-                block.getTypeId() == 76 ||
-                block.getTypeId() == 177 ||
-                block.getTypeId() == 193 ||
-                block.getTypeId() == 176) {
+            if (block.getTypeId() == 69) {
 
                 Canary.log.info(
                     "EXTRACT: ID=" + block.getTypeId()
@@ -243,8 +229,8 @@ public class FillBlocksInstance {
 
         // Pass 1: Place all blocks.
         for (StoredBlock stored : storedBlocks) {
-            //Skip signs, doors, torches, banners, glass pains, and wooden+stone button
-            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50 || stored.getTypeId() == 177 || stored.getTypeId() == 160 || stored.getTypeId() == 77 || stored.getTypeId() == 143) {
+            //Skip signs, leavers doors, torches, banners, glass pains, and wooden+stone button
+            if (stored.getTypeId() == 68 || stored.getTypeId() == 69 || stored.getTypeId() == 193 || stored.getTypeId() == 50 || stored.getTypeId() == 177 || stored.getTypeId() == 160 || stored.getTypeId() == 77 || stored.getTypeId() == 143) {
                 continue;
             }
 
@@ -497,6 +483,56 @@ public class FillBlocksInstance {
                 + " facing=" + facing
                 + " powered=" + powered
                 + " success=" + placed);
+        }
+
+        // Pass 1h: Place levers using their extracted native properties.
+        for (StoredBlock stored : storedBlocks) {
+
+            if (stored.getTypeId() != 69) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            String facing = "NORTH";
+            boolean powered = false;
+
+            for (String property : stored.getProperties().split(",")) {
+                if (property.startsWith("facing=")) {
+                    facing = property.substring("facing=".length());
+                } else if (property.startsWith("powered=")) {
+                    powered = Boolean.parseBoolean(
+                        property.substring("powered=".length())
+                    );
+                }
+            }
+
+            net.minecraft.block.BlockLever leverBlock =
+                (net.minecraft.block.BlockLever)
+                    net.minecraft.block.Block.c(69);
+
+            net.minecraft.block.BlockLever.EnumOrientation orientation =
+                net.minecraft.block.BlockLever.EnumOrientation.valueOf(facing);
+
+            net.minecraft.block.state.IBlockState state =
+                leverBlock.P()
+                    .a(net.minecraft.block.BlockLever.a, orientation)
+                    .a(net.minecraft.block.BlockLever.b, powered);
+
+            boolean placed =
+                ((net.canarymod.api.world.CanaryWorld) world).getHandle().a(
+                    new net.minecraft.util.BlockPos(x, y, z),
+                    state,
+                    3
+                );
+
+            Canary.log.info(
+                "LEVER: " + facing + " powered=" + powered
+                + " placed=" + placed
+                + " at " + x + "," + y + "," + z
+            );
         }
 
         // Pass 2: Restore block properties.
