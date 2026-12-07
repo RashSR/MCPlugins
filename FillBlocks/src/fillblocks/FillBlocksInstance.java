@@ -32,6 +32,12 @@ public class FillBlocksInstance {
             throw new IllegalArgumentException(FillBlocks.pluginName + " Player cant be null");
 
         this.player = player;
+
+        Canary.log.info("STONE BUTTON CLASS: "
+            + net.minecraft.init.Blocks.aG.getClass().getName());
+
+        Canary.log.info("WOODEN BUTTON CLASS: "
+            + net.minecraft.init.Blocks.cd.getClass().getName());
         
         startPlugin();
     }
@@ -237,8 +243,8 @@ public class FillBlocksInstance {
 
         // Pass 1: Place all blocks.
         for (StoredBlock stored : storedBlocks) {
-            //Skip signs, doors, torches, banners, and glass pains
-            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50 || stored.getTypeId() == 177 || stored.getTypeId() == 160) {
+            //Skip signs, doors, torches, banners, glass pains, and wooden+stone button
+            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50 || stored.getTypeId() == 177 || stored.getTypeId() == 160 || stored.getTypeId() == 77 || stored.getTypeId() == 143) {
                 continue;
             }
 
@@ -430,6 +436,66 @@ public class FillBlocksInstance {
             Canary.log.info("NATIVE PANE PLACEMENT: "
                 + x + "," + y + "," + z
                 + " data=" + stored.getData()
+                + " success=" + placed);
+        }
+
+        // Pass 1g: Place buttons using their extracted native properties.
+        for (StoredBlock stored : storedBlocks) {
+
+            if (stored.getTypeId() != 77 &&
+                stored.getTypeId() != 143) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            String facing = "UP";
+            boolean powered = false;
+
+            for (String property : stored.getProperties().split(",")) {
+                if (property.startsWith("facing=")) {
+                    facing = property.substring("facing=".length());
+                } else if (property.startsWith("powered=")) {
+                    powered = Boolean.parseBoolean(
+                        property.substring("powered=".length())
+                    );
+                }
+            }
+
+            if (facing.equals("TOP")) {
+                facing = "UP";
+            } else if (facing.equals("BOTTOM")) {
+                facing = "DOWN";
+            }
+
+            net.minecraft.block.BlockButton buttonBlock =
+                (net.minecraft.block.BlockButton)
+                    net.minecraft.block.Block.c(stored.getTypeId());
+
+            net.minecraft.block.state.IBlockState state =
+                buttonBlock.P()
+                    .a(
+                        net.minecraft.block.BlockButton.a,
+                        net.minecraft.util.EnumFacing.valueOf(facing)
+                    )
+                    .a(
+                        net.minecraft.block.BlockButton.b,
+                        powered
+                    );
+
+            boolean placed =
+                ((net.canarymod.api.world.CanaryWorld) world).getHandle().a(
+                    new net.minecraft.util.BlockPos(x, y, z),
+                    state,
+                    3
+                );
+
+            Canary.log.info("NATIVE BUTTON PLACEMENT: "
+                + x + "," + y + "," + z
+                + " facing=" + facing
+                + " powered=" + powered
                 + " success=" + placed);
         }
 
