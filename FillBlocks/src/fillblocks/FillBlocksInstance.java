@@ -327,10 +327,6 @@ public class FillBlocksInstance {
                 direction,
                 net.minecraft.init.Blocks.at
             );
-
-            Canary.log.info("NATIVE DOOR PLACEMENT: "
-                + x + "," + y + "," + z
-                + " facing=" + facing);
         }
 
         // Pass 1d: Place torches using native Minecraft block states.
@@ -560,11 +556,14 @@ public class FillBlocksInstance {
             int contentsId = -1;
             int legacyData = 0;
 
+            // Read stored flower pot contents.
             for (String property : stored.getProperties().split(",")) {
+
                 if (property.startsWith("contents_id=")) {
                     contentsId = Integer.parseInt(
                         property.substring("contents_id=".length())
                     );
+
                 } else if (property.startsWith("legacy_data=")) {
                     legacyData = Integer.parseInt(
                         property.substring("legacy_data=".length())
@@ -581,37 +580,39 @@ public class FillBlocksInstance {
             int y = originY + stored.getY();
             int z = originZ + stored.getZ();
 
+            net.minecraft.util.BlockPos pos =
+                new net.minecraft.util.BlockPos(x, y, z);
+
             net.minecraft.item.Item item =
                 net.minecraft.item.Item.b(contentsId);
 
             if (item == null) {
-                Canary.log.info("FLOWER POT: Unknown item ID " + contentsId);
+                Canary.log.info(
+                    "FLOWER POT: Unknown item ID " + contentsId
+                );
                 continue;
             }
 
+            // Get the flower pot TileEntity.
             net.minecraft.tileentity.TileEntity tileEntity =
-                nativeWorld.s(new net.minecraft.util.BlockPos(x, y, z));
+                nativeWorld.s(pos);
 
             if (!(tileEntity instanceof net.minecraft.tileentity.TileEntityFlowerPot)) {
-                Canary.log.info("FLOWER POT: TileEntity missing at " + x + "," + y + "," + z);
+                Canary.log.info(
+                    "FLOWER POT: TileEntity missing at "
+                    + x + "," + y + "," + z
+                );
                 continue;
             }
 
             net.minecraft.tileentity.TileEntityFlowerPot flowerPot =
                 (net.minecraft.tileentity.TileEntityFlowerPot) tileEntity;
 
+            // Restore contents and notify the world.
             flowerPot.a(item, legacyData);
-            flowerPot.y();
-            nativeWorld.h(new net.minecraft.util.BlockPos(x, y, z));
-
-            Canary.log.info(
-                "FLOWER POT CHECK: item="
-                + flowerPot.b()
-                + " itemId="
-                + (flowerPot.b() == null ? -1 : net.minecraft.item.Item.b(flowerPot.b()))
-                + " data=" + flowerPot.c()
-            );
+            nativeWorld.h(pos);
         }
+
 
         // Pass 2: Restore block properties.
         for (StoredBlock stored : storedBlocks) {
@@ -671,23 +672,8 @@ public class FillBlocksInstance {
                     }
                 }
             }
-
-            if (stored.getTypeId() == 44) {
-                Canary.log.info(
-                    "PASTE SLAB before update: "
-                    + "Stored=" + stored.getProperties()
-                    + " Current=" + block.getProperties()
-                );
-            }
-
+            
             block.update();
-
-            if (stored.getTypeId() == 44) {
-                Canary.log.info(
-                    "PASTE SLAB after update: "
-                    + block.getProperties()
-                );
-            }
         }
 
         // Pass 3: Restore TileEntity data.
