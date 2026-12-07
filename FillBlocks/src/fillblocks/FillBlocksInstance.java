@@ -190,6 +190,15 @@ public class FillBlocksInstance {
                 }
             }
 
+            Canary.log.info(
+                "EXTRACT: ID=" + block.getTypeId()
+                + " Data=" + block.getData()
+                + " Properties=" + properties
+                + " Position=" + block.getX()
+                + "," + block.getY()
+                + "," + block.getZ()
+            );
+
             storedBlocks.add(new StoredBlock(
                 relativeX,
                 relativeY,
@@ -228,8 +237,8 @@ public class FillBlocksInstance {
 
         // Pass 1: Place all blocks.
         for (StoredBlock stored : storedBlocks) {
-            //Skip signs, doors, torches, and banners
-            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50 || stored.getTypeId() == 177) {
+            //Skip signs, doors, torches, banners, and glass pains
+            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50 || stored.getTypeId() == 177 || stored.getTypeId() == 160) {
                 continue;
             }
 
@@ -391,6 +400,36 @@ public class FillBlocksInstance {
             Canary.log.info("NATIVE BANNER PLACEMENT: "
                 + x + "," + y + "," + z
                 + " facing=" + facing
+                + " success=" + placed);
+        }
+
+        // Pass 1f: Restore stained glass pane colors using native metadata.
+        net.minecraft.block.BlockStainedGlassPane paneBlock =
+            (net.minecraft.block.BlockStainedGlassPane) net.minecraft.block.Block.c(160);
+
+        for (StoredBlock stored : storedBlocks) {
+
+            if (stored.getTypeId() != 160) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            net.minecraft.block.state.IBlockState state =
+                paneBlock.a(stored.getData());
+
+            boolean placed =
+                ((net.canarymod.api.world.CanaryWorld) world).getHandle().a(
+                    new net.minecraft.util.BlockPos(x, y, z),
+                    state,
+                    3
+                );
+
+            Canary.log.info("NATIVE PANE PLACEMENT: "
+                + x + "," + y + "," + z
+                + " data=" + stored.getData()
                 + " success=" + placed);
         }
 
