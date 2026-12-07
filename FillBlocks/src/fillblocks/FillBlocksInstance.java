@@ -144,10 +144,11 @@ public class FillBlocksInstance {
                             .append("=")
                             .append(block.getValue(property));
             }
+            
 
             String properties = propertyBuilder.toString();
 
-            if (block.getTypeId() == 69) {
+            if (block.getTypeId() == 140) {
 
                 Canary.log.info(
                     "EXTRACT: ID=" + block.getTypeId()
@@ -160,6 +161,33 @@ public class FillBlocksInstance {
             byte[] tileEntityData = null;
 
             TileEntity tileEntity = block.getTileEntity();
+            // Flower pots: read contents directly from the native TileEntity.
+            if (block.getTypeId() == 140) {
+
+                net.minecraft.world.World nativeWorld =
+                    ((net.canarymod.api.world.CanaryWorld) block.getWorld()).getHandle();
+
+                net.minecraft.tileentity.TileEntity nativeTile =
+                    nativeWorld.s(new net.minecraft.util.BlockPos(
+                        block.getX(), block.getY(), block.getZ()
+                    ));
+
+                if (nativeTile instanceof net.minecraft.tileentity.TileEntityFlowerPot) {
+
+                    net.minecraft.tileentity.TileEntityFlowerPot pot =
+                        (net.minecraft.tileentity.TileEntityFlowerPot) nativeTile;
+
+                    net.minecraft.item.Item potItem = pot.b();
+
+                    int contentsId = potItem == null
+                        ? -1
+                        : net.minecraft.item.Item.b(potItem);
+
+                    properties = "contents_id=" + contentsId
+                        + ",legacy_data=" + pot.c();
+                }
+            }
+            
 
             if (tileEntity != null) {
                 try {
@@ -173,7 +201,7 @@ public class FillBlocksInstance {
                     );
 
                     tileEntityData = output.toByteArray();
-                    if (block.getTypeId() == 68 || block.getTypeId() == 146 || block.getTypeId() == 176 || block.getTypeId() == 177) {
+                    if (block.getTypeId() == 140) {
                         Canary.log.info("NBT for block " + block.getTypeId() + ": " + tag);
                     }
 
@@ -388,11 +416,6 @@ public class FillBlocksInstance {
                     bannerState,
                     3
                 );
-
-            Canary.log.info("NATIVE BANNER PLACEMENT: "
-                + x + "," + y + "," + z
-                + " facing=" + facing
-                + " success=" + placed);
         }
 
         // Pass 1f: Restore stained glass pane colors using native metadata.
@@ -418,11 +441,6 @@ public class FillBlocksInstance {
                     state,
                     3
                 );
-
-            Canary.log.info("NATIVE PANE PLACEMENT: "
-                + x + "," + y + "," + z
-                + " data=" + stored.getData()
-                + " success=" + placed);
         }
 
         // Pass 1g: Place buttons using their extracted native properties.
@@ -477,12 +495,6 @@ public class FillBlocksInstance {
                     state,
                     3
                 );
-
-            Canary.log.info("NATIVE BUTTON PLACEMENT: "
-                + x + "," + y + "," + z
-                + " facing=" + facing
-                + " powered=" + powered
-                + " success=" + placed);
         }
 
         // Pass 1h: Place levers using their extracted native properties.
@@ -532,6 +544,72 @@ public class FillBlocksInstance {
                 "LEVER: " + facing + " powered=" + powered
                 + " placed=" + placed
                 + " at " + x + "," + y + "," + z
+            );
+        }
+
+        // Pass 1i: Restore flower pot contents.
+        net.minecraft.world.World nativeWorld =
+            ((net.canarymod.api.world.CanaryWorld) world).getHandle();
+
+        for (StoredBlock stored : storedBlocks) {
+
+            if (stored.getTypeId() != 140) {
+                continue;
+            }
+
+            int contentsId = -1;
+            int legacyData = 0;
+
+            for (String property : stored.getProperties().split(",")) {
+                if (property.startsWith("contents_id=")) {
+                    contentsId = Integer.parseInt(
+                        property.substring("contents_id=".length())
+                    );
+                } else if (property.startsWith("legacy_data=")) {
+                    legacyData = Integer.parseInt(
+                        property.substring("legacy_data=".length())
+                    );
+                }
+            }
+
+            // Empty flower pot.
+            if (contentsId < 0) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            net.minecraft.item.Item item =
+                net.minecraft.item.Item.b(contentsId);
+
+            if (item == null) {
+                Canary.log.info("FLOWER POT: Unknown item ID " + contentsId);
+                continue;
+            }
+
+            net.minecraft.tileentity.TileEntity tileEntity =
+                nativeWorld.s(new net.minecraft.util.BlockPos(x, y, z));
+
+            if (!(tileEntity instanceof net.minecraft.tileentity.TileEntityFlowerPot)) {
+                Canary.log.info("FLOWER POT: TileEntity missing at " + x + "," + y + "," + z);
+                continue;
+            }
+
+            net.minecraft.tileentity.TileEntityFlowerPot flowerPot =
+                (net.minecraft.tileentity.TileEntityFlowerPot) tileEntity;
+
+            flowerPot.a(item, legacyData);
+            flowerPot.y();
+            nativeWorld.h(new net.minecraft.util.BlockPos(x, y, z));
+
+            Canary.log.info(
+                "FLOWER POT CHECK: item="
+                + flowerPot.b()
+                + " itemId="
+                + (flowerPot.b() == null ? -1 : net.minecraft.item.Item.b(flowerPot.b()))
+                + " data=" + flowerPot.c()
             );
         }
 
