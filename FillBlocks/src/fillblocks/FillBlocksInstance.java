@@ -181,7 +181,7 @@ public class FillBlocksInstance {
                     );
 
                     tileEntityData = output.toByteArray();
-                    if (block.getTypeId() == 68 || block.getTypeId() == 146 || block.getTypeId() == 176) {
+                    if (block.getTypeId() == 68 || block.getTypeId() == 146 || block.getTypeId() == 176 || block.getTypeId() == 177) {
                         Canary.log.info("NBT for block " + block.getTypeId() + ": " + tag);
                     }
 
@@ -228,8 +228,8 @@ public class FillBlocksInstance {
 
         // Pass 1: Place all blocks.
         for (StoredBlock stored : storedBlocks) {
-            //Skip signs, doors and torches
-            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50) {
+            //Skip signs, doors, torches, and banners
+            if (stored.getTypeId() == 68 || stored.getTypeId() == 193 || stored.getTypeId() == 50 || stored.getTypeId() == 177) {
                 continue;
             }
 
@@ -347,6 +347,51 @@ public class FillBlocksInstance {
                 + " facing=" + facing
                 + " success=" + placed
             );
+        }
+
+        // Pass 1e: Place wall banners using native Minecraft block states.
+        net.minecraft.block.BlockBanner bannerBlock =
+            (net.minecraft.block.BlockBanner) net.minecraft.block.Block.c(177);
+
+        for (StoredBlock stored : storedBlocks) {
+
+            if (stored.getTypeId() != 177) {
+                continue;
+            }
+
+            int x = originX + stored.getX();
+            int y = originY + stored.getY();
+            int z = originZ + stored.getZ();
+
+            String facing = "NORTH";
+
+            for (String property : stored.getProperties().split(",")) {
+                if (property.startsWith("facing=")) {
+                    facing = property.substring("facing=".length());
+                    break;
+                }
+            }
+
+            net.minecraft.util.EnumFacing direction =
+                net.minecraft.util.EnumFacing.valueOf(facing);
+
+            net.minecraft.block.state.IBlockState bannerState =
+                bannerBlock.P().a(
+                    net.minecraft.block.BlockBanner.a,
+                    direction
+                );
+
+            boolean placed =
+                ((net.canarymod.api.world.CanaryWorld) world).getHandle().a(
+                    new net.minecraft.util.BlockPos(x, y, z),
+                    bannerState,
+                    3
+                );
+
+            Canary.log.info("NATIVE BANNER PLACEMENT: "
+                + x + "," + y + "," + z
+                + " facing=" + facing
+                + " success=" + placed);
         }
 
         // Pass 2: Restore block properties.
