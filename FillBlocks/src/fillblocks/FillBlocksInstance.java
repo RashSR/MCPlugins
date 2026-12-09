@@ -556,12 +556,6 @@ public class FillBlocksInstance {
                     state,
                     3
                 );
-
-            Canary.log.info(
-                "LEVER: " + facing + " powered=" + powered
-                + " placed=" + placed
-                + " at " + x + "," + y + "," + z
-            );
         }
 
         // Pass 1i: Restore flower pot contents.
@@ -681,12 +675,15 @@ public class FillBlocksInstance {
                         storedValue = "top";
                     }
                 }
-
+                
+                // Manually convert variants where Canary uses different names.
                 if (parts[0].equals("variant")) {
                     if (storedValue.equals("SAND")) {
                         storedValue = "sandstone";
                     } else if (storedValue.equals("NETHERBRICK")) {
                         storedValue = "nether_brick";
+                    } else if (storedValue.equals("GRANITE_SMOOTH")) {
+                        storedValue = "smooth_granite";
                     }
                 }
 
@@ -697,24 +694,8 @@ public class FillBlocksInstance {
                     }
                 }
             }
-
-            if (stored.getTypeId() == 44) {
-                Canary.log.info(
-                    "SLAB BEFORE UPDATE: Data=" + block.getData()
-                    + " Properties=" + block.getProperties()
-                );
-            }
             
             block.update();
-            if (stored.getTypeId() == 44) {
-                Block verify = world.getBlockAt(x, y, z);
-
-                Canary.log.info(
-                    "SLAB WORLD VERIFY: Position=" + x + "," + y + "," + z
-                    + " Data=" + verify.getData()
-                    + " Properties=" + verify.getProperties()
-                );
-            }
         }
 
         // Pass 3: Restore TileEntity data.
