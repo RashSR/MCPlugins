@@ -158,6 +158,17 @@ public class FillBlocksInstance {
                 );
             }
 
+            if (block.getTypeId() == 44) {
+                Canary.log.info(
+                    "SLAB EXTRACT: ID=" + typeId
+                    + " Data=" + data
+                    + " Properties=" + properties
+                    + " Position=" + block.getX()
+                    + "," + block.getY()
+                    + "," + block.getZ()
+                );
+            }
+
             byte[] tileEntityData = null;
 
             TileEntity tileEntity = block.getTileEntity();
@@ -267,7 +278,17 @@ public class FillBlocksInstance {
             int z = originZ + stored.getZ();
 
             world.setBlockAt(x, y, z, stored.getTypeId());
+
+            if (stored.getTypeId() == 44) {
+                Canary.log.info(
+                    "SLAB PASTE INITIAL: ID=" + stored.getTypeId()
+                    + " Data=" + stored.getData()
+                    + " Properties=" + stored.getProperties()
+                    + " Position=" + x + "," + y + "," + z
+                );
+            }
         }
+        
 
         // Pass 1b: Place wall signs with the correct orientation.
         for (StoredBlock stored : storedBlocks) {
@@ -661,8 +682,12 @@ public class FillBlocksInstance {
                     }
                 }
 
-                if (parts[0].equals("variant") && storedValue.equals("SAND")) {
-                    storedValue = "sandstone";
+                if (parts[0].equals("variant")) {
+                    if (storedValue.equals("SAND")) {
+                        storedValue = "sandstone";
+                    } else if (storedValue.equals("NETHERBRICK")) {
+                        storedValue = "nether_brick";
+                    }
                 }
 
                 for (Comparable value : property.getAllowedValues()) {
@@ -672,8 +697,24 @@ public class FillBlocksInstance {
                     }
                 }
             }
+
+            if (stored.getTypeId() == 44) {
+                Canary.log.info(
+                    "SLAB BEFORE UPDATE: Data=" + block.getData()
+                    + " Properties=" + block.getProperties()
+                );
+            }
             
             block.update();
+            if (stored.getTypeId() == 44) {
+                Block verify = world.getBlockAt(x, y, z);
+
+                Canary.log.info(
+                    "SLAB WORLD VERIFY: Position=" + x + "," + y + "," + z
+                    + " Data=" + verify.getData()
+                    + " Properties=" + verify.getProperties()
+                );
+            }
         }
 
         // Pass 3: Restore TileEntity data.
